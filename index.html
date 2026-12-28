@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Для тебя ❤️</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Montserrat:wght@400;500;600;700&display=swap');
+
+    :root {
+      --bg1: #fff1f2;
+      --bg2: #ffe4e6;
+      --card: #ffffff;
+      --accent: #e11d48;
+      --accent-soft: #fb7185;
+      --text: #3f3f46;
+      --muted: #71717a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background: linear-gradient(135deg, var(--bg1), var(--bg2));
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    /* Музыкальная кнопка */
+    .music-btn {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid #fecdd3;
+      color: var(--accent);
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.15);
+      transition: transform 0.2s;
+      font-family: inherit;
+    }
+    .music-btn:hover { transform: scale(1.05); }
+
+    /* Экраны */
+    .screen {
+      display: none;
+      width: 100%;
+      max-width: 720px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-radius: 24px;
+      padding: 36px 24px;
+      box-shadow: 0 20px 50px rgba(225, 29, 72, 0.12);
+      text-align: center;
+      animation: fadeIn 0.6s ease;
+    }
+    .screen.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    h1, h2 {
+      color: var(--accent);
+      margin-bottom: 12px;
+      font-weight: 700;
+    }
+    p.subtitle {
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+
+    /* Конверт */
+    .envelope {
+      width: 180px;
+      height: 120px;
+      background: #fecdd3;
+      margin: 20px auto 24px;
+      border-radius: 12px;
+      position: relative;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 48px;
+      box-shadow: 0 10px 25px rgba(225, 29, 72, 0.2);
+      transition: transform 0.3s ease;
+    }
+    .envelope:hover { transform: translateY(-6px) scale(1.04); }
+
+    /* Поля и кнопки */
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    input[type="text"] {
+      width: 100%;
+      max-width: 280px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 2px solid #fecdd3;
+      font-size: 16px;
+      text-align: center;
+      outline: none;
+      font-family: inherit;
+      transition: border-color 0.2s;
+    }
+    input[type="text"]:focus { border-color: var(--accent); }
+
+    .btn {
+      background: linear-gradient(135deg, var(--accent), var(--accent-soft));
+      color: #fff;
+      border: none;
+      padding: 13px 28px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: 0 8px 20px rgba(225, 29, 72, 0.25);
+      transition: transform 0.2s, box-shadow 0.2s;
+      margin-top: 8px;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(225, 29, 72, 0.3); }
+
+    .error {
+      color: var(--accent);
+      font-size: 13px;
+      min-height: 18px;
+      margin-top: 4px;
+    }
+
+    /* Счётчик времени */
+    .timer {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 20px 0 28px;
+    }
+    .timer-box {
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      border-radius: 14px;
+      padding: 12px 16px;
+      min-width: 78px;
+    }
+    .timer-box span {
+      display: block;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .timer-box small {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Карточки с причинами */
+    .reasons-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .reason-card {
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      border-radius: 16px;
+      padding: 18px 14px;
+      cursor: pointer;
+      transition: transform 0.25s, background 0.25s;
+      min-height: 100px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    .reason-card:hover { transform: translateY(-4px); }
+    .reason-card.open {
+      background: #ffe4e6;
+      border-color: var(--accent-soft);
+    }
+    .reason-card .front { font-weight: 600; color: var(--accent); font-size: 14px; }
+    .reason-card .back { display: none; font-size: 13px; line-height: 1.45; color: var(--text); }
+    .reason-card.open .front { display: none; }
+    .reason-card.open .back { display: block; }
+
+    /* Галерея полароидов */
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      margin: 24px 0;
+    }
+    .polaroid {
+      background: #fff;
+      padding: 10px 10px 16px;
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+      transition: transform 0.3s;
+      cursor: pointer;
+    }
+    .polaroid:nth-child(odd) { transform: rotate(-1.5deg); }
+    .polaroid:nth-child(even) { transform: rotate(1.5deg); }
+    .polaroid:hover { transform: rotate(0deg) scale(1.03); z-index: 2; }
+    .polaroid img {
+      width: 100%;
+      height: 230px;
+      object-fit: cover;
+      border-radius: 6px;
+      display: block;
+    }
+    .polaroid .caption {
+      font-family: 'Caveat', cursive;
+      font-size: 20px;
+      color: #27272a;
+      margin-top: 10px;
+      line-height: 1.25;
+    }
+
+    /* Письмо-признание */
+    .letter-box {
+      background: #fff1f2;
+      border-left: 4px solid var(--accent);
+      padding: 20px;
+      border-radius: 12px;
+      text-align: left;
+      font-size: 15px;
+      line-height: 1.7;
+      margin: 20px 0 28px;
+      color: var(--text);
+    }
+
+    /* Лайтбокс для увеличения фото */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      z-index: 2000;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      padding: 20px;
+    }
+    .lightbox.active { display: flex; }
+    .lightbox img {
+      max-width: 92%;
+      max-height: 75vh;
+      border-radius: 12px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    }
+    .lightbox p {
+      color: #fff;
+      font-family: 'Caveat', cursive;
+      font-size: 26px;
+      margin-top: 14px;
+      text-align: center;
+    }
+
+    /* Летающие сердечки (конфетти) */
+    .heart {
+      position: fixed;
+      top: -20px;
+      font-size: 22px;
+      pointer-events: none;
+      z-index: 3000;
+      animation: fall linear forwards;
+    }
+    @keyframes fall {
+      to { transform: translateY(105vh) rotate(360deg); opacity: 0; }
+    }
+
+    /* Мини-игра внутри финального экрана */
+    #heart-game-section {
+      margin-top: 28px;
+      padding-top: 24px;
+      border-top: 1px dashed rgba(225, 29, 72, 0.25);
+      text-align: center;
+    }
+    .hg-card {
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 22px 18px;
+      background: linear-gradient(145deg, #fff5f8 0%, #ffe6ef 100%);
+      border-radius: 22px;
+      box-shadow: 0 12px 30px rgba(255, 77, 121, 0.16);
+      border: 1px solid rgba(255, 77, 121, 0.25);
+    }
+    .hg-title {
+      margin: 0 0 6px;
+      font-size: 21px;
+      color: #c9184a;
+      font-weight: 700;
+    }
+    .hg-subtitle {
+      margin: 0 0 12px;
+      font-size: 14px;
+      color: #7a4b5a;
+    }
+    .hg-progress-wrap {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 77, 121, 0.15);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .hg-progress-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #ff4d79, #ff758f);
+      border-radius: 99px;
+      transition: width 0.2s ease;
+    }
+    #heart-game-area {
+      position: relative;
+      width: 100%;
+      height: 300px;
+      background: rgba(255, 255, 255, 0.82);
+      border: 2px dashed rgba(255, 77, 121, 0.45);
+      border-radius: 18px;
+      overflow: hidden;
+      user-select: none;
+      touch-action: manipulation;
+    }
+    #start-heart-game {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      padding: 13px 28px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #fff;
+      background: linear-gradient(135deg, #ff4d79, #ff758f);
+      border: none;
+      border-radius: 99px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(255, 77, 121, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    #start-heart-game:hover {
+      transform: translate(-50%, -52%) scale(1.04);
+      box-shadow: 0 10px 24px rgba(255, 77, 121, 0.45);
+    }
+    .game-heart {
+      position: absolute;
+      font-size: 34px;
+      line-height: 1;
+      cursor: pointer;
+      filter: drop-shadow(0 4px 6px rgba(255, 77, 121, 0.3));
+      animation: hg-pop 0.22s ease-out;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    .game-heart:active { transform: scale(1.3); }
+    @keyframes hg-pop {
+      from { transform: scale(0.2); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .hg-plus {
+      position: absolute;
+      font-size: 15px;
+      font-weight: 700;
+      color: #ff2e63;
+      pointer-events: none;
+      animation: hg-float 0.6s ease-out forwards;
+    }
+    @keyframes hg-float {
+      from { transform: translateY(0); opacity: 1; }
+      to { transform: translateY(-28px); opacity: 0; }
+    }
+    #game-win-message {
+      display: none;
+      position: absolute;
+      inset: 0;
+      padding: 20px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(160deg, rgba(255,245,248,0.96), rgba(255,230,239,0.98));
+      animation: hg-pop 0.35s ease-out;
+    }
+    .hg-win-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #c9184a;
+      margin-bottom: 10px;
+    }
+    .hg-win-text {
+      font-size: 15px;
+      color: #3d2c32;
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+    .hg-win-note {
+      font-size: 11px;
+      color: #8c6b77;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Кнопка музыки (положи music.mp3 рядом с index.html) -->
+  <audio id="bgMusic" src="music.mp3" loop preload="auto"></audio>
+  <button class="music-btn" id="musicBtn" type="button">🎵 Музыка</button>
+
+  <!-- ЭКРАН 1: Конверт и первый пароль -->
+  <section class="screen active" id="screen1">
+    <h1>У меня для тебя кое-что есть…</h1>
+    <p class="subtitle">Нажми на конверт, чтобы открыть письмо</p>
+    <div class="envelope" id="openEnvelope">💌</div>
+
+    <div id="pass1Block" style="display: none;">
+      <p style="font-weight: 600; margin-bottom: 6px;">Когда мы с тобой начали встречаться?</p>
+      <div class="input-group">
+        <input type="text" id="pass1Input" placeholder="ДД.ММ.ГГГГ" />
+        <button class="btn" id="pass1Btn" type="button">Открыть</button>
+        <div class="error" id="pass1Error"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ЭКРАН 2: Поздравление + счётчик + причины -->
+  <section class="screen" id="screen2">
+    <h1>Умничка! Ты всё помнишь ❤️</h1>
+    <p class="subtitle">Вот сколько мы уже вместе с 28 августа 2026 года:</p>
+
+    <div class="timer">
+      <div class="timer-box"><span id="tDays">0</span><small>дней</small></div>
+      <div class="timer-box"><span id="tHours">0</span><small>часов</small></div>
+      <div class="timer-box"><span id="tMins">0</span><small>минут</small></div>
+      <div class="timer-box"><span id="tSecs">0</span><small>секунд</small></div>
+    </div>
+
+    <h2 style="font-size: 20px; margin-top: 10px;">Нажми на карточки ✨</h2>
+    <p class="subtitle" style="margin-bottom: 12px;">За что я тебя особенно ценю:</p>
+    <div class="reasons-grid">
+      <div class="reason-card" onclick="this.classList.toggle('open')">
+        <div class="front">Причина #1 ❤️</div>
+        <div class="back">За твою искреннюю улыбку, от которой сразу становится тепло и спокойно.</div>
+      </div>
+      <div class="reason-card" onclick="this.classList.toggle('open')">
+        <div class="front">Причина #2 😊</div>
+        <div class="back">За то, что с тобой даже обычная прогулка становится лучшей частью дня.</div>
+      </div>
+      <div class="reason-card" onclick="this.classList.toggle('open')">
+        <div class="front">Причина #3 🤍</div>
+        <div class="back">За твою поддержку и за то, что ты всегда рядом, когда это важно.</div>
+      </div>
+      <div class="reason-card" onclick="this.classList.toggle('open')">
+        <div class="front">Причина #4 ✨</div>
+        <div class="back">За твои шутки, смешные рожицы и то, что с тобой можно быть собой.</div>
+      </div>
+    </div>
+
+    <button class="btn" onclick="goTo('screen3')">Смотреть наши фото →</button>
+  </section>
+
+  <!-- ЭКРАН 3: Галерея -->
+  <section class="screen" id="screen3">
+    <h1>Наши моменты 📸</h1>
+    <p class="subtitle">Нажми на любую фотку, чтобы открыть её поближе</p>
+
+    <div class="gallery">
+      <div class="polaroid" onclick="openLightbox('1000116711.jpg', 'Самое уютное место на свете — это рядом с тобой')">
+        <img src="1000116711.jpg" alt="Мы на лавочке" />
+        <div class="caption">Самое уютное место на свете — это рядом с тобой</div>
+      </div>
+
+      <div class="polaroid" onclick="openLightbox('1000116710.jpg', 'С тобой даже самые простые фотки становятся любимыми')">
+        <img src="1000116710.jpg" alt="Мы вдвоём на прогулке" />
+        <div class="caption">С тобой даже самые простые фотки становятся любимыми</div>
+      </div>
+
+      <div class="polaroid" onclick="openLightbox('1000116709.jpg', 'я тебе это припомню)')">
+        <img src="1000116709.jpg" alt="У окна в подъезде" />
+        <div class="caption">я тебе это припомню)</div>
+      </div>
+
+      <div class="polaroid" onclick="openLightbox('1000116707.jpg', 'В закатных лучах, на качелях и просто вдвоём — лучшие вечера')">
+        <img src="1000116707.jpg" alt="На качелях на закате" />
+        <div class="caption">В закатных лучах, на качелях и просто вдвоём — лучшие вечера</div>
+      </div>
+
+      <div class="polaroid" onclick="openLightbox('1000116708.jpg', 'Всё действительно будет фанни')">
+        <img src="1000116708.jpg" alt="У колеса обозрения" />
+        <div class="caption">Всё действительно будет фанни</div>
+      </div>
+
+      <div class="polaroid" onclick="openLightbox('1000116706.jpg', 'Люблю наши вечерние прогулки и твою улыбку, от которой сразу тепло')">
+        <img src="1000116706.jpg" alt="Вечерняя прогулка" />
+        <div class="caption">Люблю наши вечерние прогулки и твою улыбку, от которой сразу тепло</div>
+      </div>
+    </div>
+
+    <button class="btn" onclick="goTo('screen4')">Дальше →</button>
+  </section>
+
+  <!-- ЭКРАН 4: Признание и второй пароль -->
+  <section class="screen" id="screen4">
+    <h1>Небольшое признание 💌</h1>
+    <div class="letter-box">
+      Спасибо тебе за каждый день, который мы проводим вместе. За смех, за поддержку, за уютные прогулки и за то, что рядом с тобой всё ощущается по-настоящему. Я очень ценю тебя и всё, что между нами есть, и хочу, чтобы впереди у нас было ещё бесконечно много таких моментов.
+    </div>
+
+    <h2 style="font-size: 20px;">И последний вопрос:</h2>
+    <p style="font-weight: 600; margin: 10px 0;">Готова ли ты быть со мной всю жизнь?</p>
+    <div class="input-group">
+      <input type="text" id="pass2Input" placeholder="Твой ответ..." />
+      <button class="btn" id="pass2Btn" type="button">Ответить</button>
+      <div class="error" id="pass2Error"></div>
+    </div>
+  </section>
+
+  <!-- ЭКРАН 5: Финал + мини-игра в самом конце -->
+  <section class="screen" id="screen5">
+    <h1>Я так и знал! ❤️</h1>
+    <p class="subtitle" style="font-size: 17px; color: var(--text); margin-top: 16px;">
+      Люблю тебя очень сильно.<br />
+      Спасибо, что ты есть в моей жизни. Это только начало нашей истории!
+    </p>
+    <div style="font-size: 64px; margin: 20px 0;">💖✨</div>
+    <button class="btn" onclick="burstHearts(40)">Ещё сердечек!</button>
+
+    <div id="heart-game-section">
+      <div class="hg-card">
+        <h2 class="hg-title">Поймай 28 сердечек</h2>
+        <p class="hg-subtitle">Поймано: <strong id="heart-score">0</strong> / 28</p>
+
+        <div class="hg-progress-wrap">
+          <div class="hg-progress-bar" id="hg-progress-bar"></div>
+        </div>
+
+        <div id="heart-game-area">
+          <button id="start-heart-game" type="button">Начать игру</button>
+
+          <div id="game-win-message">
+            <div class="hg-win-title">Ура! Все 28 сердечек твои! 💖</div>
+            <div class="hg-win-text">
+              Теперь у тебя есть <strong>одно любое желание</strong>, которое ты захочешь ✨
+            </div>
+            <div class="hg-win-note">Надеюсь желание будет хорошее))</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Лайтбокс -->
+  <div class="lightbox" id="lightbox" onclick="this.classList.remove('active')">
+    <img id="lightboxImg" src="" alt="" />
+    <p id="lightboxCap"></p>
+  </div>
+
+  <script>
+    // Навигация между экранами
+    function goTo(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Открытие конверта
+    document.getElementById('openEnvelope').addEventListener('click', () => {
+      document.getElementById('pass1Block').style.display = 'block';
+    });
+
+    // Первый пароль (28.08.2026)
+    document.getElementById('pass1Btn').addEventListener('click', () => {
+      const val = document.getElementById('pass1Input').value.trim().replace(/\s+/g, '');
+      const valid = ['28.08.2026', '28.08.26', '28082026', '280826', '28/08/2026'];
+      if (valid.includes(val)) {
+        document.getElementById('pass1Error').textContent = '';
+        burstHearts(30);
+        goTo('screen2');
+      } else {
+        document.getElementById('pass1Error').textContent = 'Неа, попробуй вспомнить точнее 😉';
+      }
+    });
+
+    // Второй пароль ("да")
+    document.getElementById('pass2Btn').addEventListener('click', () => {
+      const val = document.getElementById('pass2Input').value.trim().toLowerCase();
+      if (val === 'да') {
+        document.getElementById('pass2Error').textContent = '';
+        burstHearts(50);
+        goTo('screen5');
+      } else {
+        document.getElementById('pass2Error').textContent = 'Я принимаю только один правильный ответ 🙂';
+      }
+    });
+
+    // Живой счётчик времени с 28.08.2026
+    const startDate = new Date('2026-08-28T00:00:00');
+    function updateTimer() {
+      const now = new Date();
+      let diff = Math.max(0, Math.floor((now - startDate) / 1000));
+      const days = Math.floor(diff / 86400);
+      diff %= 86400;
+      const hours = Math.floor(diff / 3600);
+      diff %= 3600;
+      const mins = Math.floor(diff / 60);
+      const secs = diff % 60;
+
+      document.getElementById('tDays').textContent = days;
+      document.getElementById('tHours').textContent = String(hours).padStart(2, '0');
+      document.getElementById('tMins').textContent = String(mins).padStart(2, '0');
+      document.getElementById('tSecs').textContent = String(secs).padStart(2, '0');
+    }
+    setInterval(updateTimer, 1000);
+    updateTimer();
+
+    // Лайтбокс
+    function openLightbox(src, caption) {
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightboxCap').textContent = caption;
+      document.getElementById('lightbox').classList.add('active');
+    }
+
+    // Салют из сердечек
+    function burstHearts(count) {
+      const icons = ['❤️', '💖', '💕', '✨', '🌸'];
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('div');
+        el.className = 'heart';
+        el.textContent = icons[Math.floor(Math.random() * icons.length)];
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.animationDuration = (2.5 + Math.random() * 2.5) + 's';
+        el.style.fontSize = (18 + Math.random() * 18) + 'px';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 5500);
+      }
+    }
+
+    // Кнопка фоновой музыки
+    const music = document.getElementById('bgMusic');
+    const musicBtn = document.getElementById('musicBtn');
+    musicBtn.addEventListener('click', async () => {
+      try {
+        if (music.paused) {
+          await music.play();
+          musicBtn.textContent = '⏸ Пауза';
+        } else {
+          music.pause();
+          musicBtn.textContent = '🎵 Музыка';
+        }
+      } catch (e) {
+        alert('Чтобы играла музыка, положи файл music.mp3 рядом с index.html');
+      }
+    });
+
+    // Мини-игра: Поймай 28 сердечек
+    (function () {
+      const TARGET = 28;
+      const heartsEmoji = ['❤️', '💖', '💗', '💕'];
+      const area = document.getElementById('heart-game-area');
+      const scoreEl = document.getElementById('heart-score');
+      const barEl = document.getElementById('hg-progress-bar');
+      const startBtn = document.getElementById('start-heart-game');
+      const winMsg = document.getElementById('game-win-message');
+
+      let score = 0;
+      let spawnTimer = null;
+
+      function spawnPlus(x, y) {
+        const plus = document.createElement('div');
+        plus.className = 'hg-plus';
+        plus.textContent = '+1';
+        plus.style.left = x + 'px';
+        plus.style.top = y + 'px';
+        area.appendChild(plus);
+        setTimeout(() => plus.remove(), 300);
+      }
+
+      function spawnHeart() {
+        if (score >= TARGET) return;
+
+        const heart = document.createElement('div');
+        heart.className = 'game-heart';
+        heart.textContent = heartsEmoji[Math.floor(Math.random() * heartsEmoji.length)];
+
+        const maxX = Math.max(0, area.clientWidth - 44);
+        const maxY = Math.max(0, area.clientHeight - 44);
+        const x = Math.random() * maxX;
+        const y = Math.random() * maxY;
+        heart.style.left = x + 'px';
+        heart.style.top = y + 'px';
+
+        const catchHeart = (e) => {
+          e.preventDefault();
+          if (score >= TARGET) return;
+          score++;
+          scoreEl.textContent = score;
+          barEl.style.width = (score / TARGET) * 100 + '%';
+          spawnPlus(x + 12, y);
+          heart.remove();
+
+          if (score >= TARGET) {
+            clearInterval(spawnTimer);
+            area.querySelectorAll('.game-heart').forEach(el => el.remove());
+            winMsg.style.display = 'flex';
+            burstHearts(35);
+          }
+        };
+
+        heart.addEventListener('click', catchHeart);
+        heart.addEventListener('touchstart', catchHeart, { passive: false });
+
+        area.appendChild(heart);
+
+        setTimeout(() => {
+          if (heart.parentNode) heart.remove();
+        }, 600);
+      }
+
+      startBtn.addEventListener('click', () => {
+        score = 0;
+        scoreEl.textContent = '0';
+        barEl.style.width = '0%';
+        startBtn.style.display = 'none';
+        winMsg.style.display = 'none';
+        spawnHeart();
+        spawnTimer = setInterval(spawnHeart, 580);
+      });
+    })();
+  </script>
+</body>
+</html>
